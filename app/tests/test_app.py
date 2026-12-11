@@ -10,6 +10,45 @@ def test_root_html_renders(client):
     assert b"Eli Hickox" in response.data
 
 
+def test_homepage_selected_articles_section(client):
+    response = client.get("/")
+    body = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "<h2>Selected articles</h2>" in body
+    expected = [
+        (
+            "https://www.ehlabs.net/blog/260",
+            "From Memory to Judgment: The Missing Layer of the Personal Agent Revolution",
+        ),
+        (
+            "https://www.ehlabs.net/blog/137",
+            "eh Radio Logger experiences with ham radio contesting",
+        ),
+        (
+            "https://www.ehlabs.net/blog/127",
+            "Why I host some of my repos In places other than Github",
+        ),
+        (
+            "https://www.ehlabs.net/blog/59",
+            "Antenna Design Musings",
+        ),
+    ]
+    for href, title in expected:
+        assert f'href="{href}"' in body
+        assert title in body
+        # Crawlable normal links: no javascript: or onclick handlers for these articles
+        assert f'href="{href}"' in body and "javascript:" not in body.split(href, 1)[0][-40:]
+
+    markdown = client.get("/", headers={"Accept": "text/markdown"})
+    md_body = markdown.get_data(as_text=True)
+    assert markdown.status_code == 200
+    assert "## Selected articles" in md_body
+    for href, title in expected:
+        assert href in md_body
+        assert title in md_body
+
+
 def test_homepage_supports_markdown_negotiation(client):
     response = client.get("/", headers={"Accept": "text/markdown"})
 
