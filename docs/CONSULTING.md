@@ -42,7 +42,7 @@ The preview page shows a box listing the owner actions still outstanding. It's c
 ## What to edit
 
 - **Offerings, prices, durations:** `OFFERINGS` holds the two ways to engage:
-  - **Technical Advisory Session:** $350, prepaid, 60 minutes, no larger commitment. Preparation is limited to reading a brief of up to one page, and follow-up to a short email recap.
+  - **Technical Advisory Session:** $500, prepaid, 60 minutes, no larger commitment. Preparation is limited to reading a brief of up to one page, and follow-up to a short email recap.
   - **Fractional CTO:** from $5,000 a month by proposal. It excludes on-call support and implementation work.
 
   Change `price_usd`; mark a starting price with `price_prefix = "from"`. Hide an offering with `visible = False`.
@@ -100,7 +100,7 @@ The site has no mail-sending infrastructure, and the owner chose no new environm
    - The free 30-minute Cal.com event type exists (`INTRO_CALL["booking_url"]`). Verify it is free and its availability is as intended; the page states none.
    - Then set `BOOKING_ENABLED = True`.
 7. **Paid booking:**
-   - The paid Cal.com event type link is set. Verify it is 60 minutes, charges $350 through Stripe, and uses the intended calendar and video settings.
+   - The paid Cal.com event type link is set. Verify it is 60 minutes, charges $500 through Stripe, and uses the intended calendar and video settings.
    - Draft and approve the complete consulting terms and privacy notice, then set `TERMS_URL` and `PRIVACY_URL`. The cancellation policy is already approved and set.
    - Then set `payments_authorized = True`, `BOOKING_ENABLED = True` and `MODE = "active"`.
 8. **Optional:** add a social sharing image (`og_image`). There is no suitable existing card, so none is set.

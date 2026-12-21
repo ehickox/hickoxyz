@@ -257,7 +257,7 @@ def test_prices_come_from_config(client, configure, monkeypatch):
     monkeypatch.setattr(consulting_config, "OFFERINGS", offerings)
     _, body = page(client)
 
-    assert "$425" in body and "$350" not in body
+    assert "$425" in body and "$500" not in body
     assert "From $5,000/month" in body
 
 
@@ -343,7 +343,7 @@ def test_seo_metadata_and_structured_data(client):
     )
     assert all(s["offers"]["@type"] == "Offer" for s in services)
     offers = {s["@id"].split("#")[1]: s["offers"] for s in services}
-    assert offers["advisory-session"]["priceSpecification"]["price"] == 350
+    assert offers["advisory-session"]["priceSpecification"]["price"] == 500
     fractional = offers["fractional-cto"]["priceSpecification"]
     assert fractional["minPrice"] == 5000
     assert "750" not in raw and "deep-dive" not in raw
@@ -445,7 +445,7 @@ def test_advisory_session_scope_is_conservative(client):
 
     session = body.split('id="advisory-session"', 1)[1].split("</article>", 1)[0]
     assert (
-        "<strong>$350</strong> · 60 minutes · Prepaid. No larger commitment" in session
+        "<strong>$500</strong> · 60 minutes · Prepaid. No larger commitment" in session
     )
     assert (
         "<p>The session includes review of a brief of up to one page, a 60-minute "

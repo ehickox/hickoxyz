@@ -189,7 +189,7 @@ OFFERINGS = [
         "id": "advisory-session",
         "name": "Technical Advisory Session",
         "kind": "booking",
-        "price_usd": 350,
+        "price_usd": 500,
         "price_prefix": "",
         "price_suffix": "",
         "duration": "60 minutes",
