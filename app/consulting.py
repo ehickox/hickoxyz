@@ -303,13 +303,13 @@ def markdown(
         "## Services",
         "",
     ]
+    intro = config.INTRO_CALL
+    lines += [f"{intro['name']} ({intro['duration']}): {intro['summary']}", ""]
     for item in offerings(current, config):
         detail = f" ({item['duration']})" if item.get("duration") else ""
         lines.append(
             f"- **{item['name']}**: {item['price']}{detail}. {item['summary']}"
         )
-    intro = config.INTRO_CALL
-    lines += ["", f"{intro['name']} ({intro['duration']}): {intro['summary']}"]
     lines += ["", "## Policies", ""]
     for entry in policies(config):
         lines.append(f"- **{entry['title']}**: {' '.join(entry['paragraphs'])}")

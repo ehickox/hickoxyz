@@ -468,6 +468,21 @@ def test_proposal_offering_states_price_and_exclusions(client):
     assert "excluded unless separately agreed" in engagements
 
 
+def test_free_intro_call_is_listed_before_paid_offerings(client):
+    _, body = page(client)
+    services = body.split('id="services"', 1)[1].split("</section>", 1)[0]
+    intro_at = services.index('id="intro-call"')
+    assert intro_at < services.index('id="advisory-session"')
+    assert intro_at < services.index('id="fractional-cto"')
+
+    markdown = client.get(
+        "/consulting", headers={"Accept": "text/markdown"}
+    ).get_data(as_text=True)
+    assert markdown.index("Free introductory call") < markdown.index(
+        "Technical Advisory Session"
+    )
+
+
 def test_intro_call_is_free_and_non_committal(client):
     _, body = page(client)
 

@@ -72,6 +72,12 @@
 <section aria-labelledby="services">
     <h2 id="services">Services and pricing</h2>
     <p>Two ways to engage: a single paid advisory session or an ongoing fractional role.</p>
+    <article class="consulting__offering" id="{{ intro.id }}" aria-labelledby="{{ intro.id }}-name">
+        <h3 id="{{ intro.id }}-name">{{ intro.name }}</h3>
+        <p><strong>Free</strong> · {{ intro.duration }}</p>
+        <p>{{ intro.summary }}</p>
+        <p>{{ cta(intro.cta, intro.action, intro.href, intro.analytics_event, intro.id, location='services') }}</p>
+    </article>
     {% for item in offerings %}
     <article class="consulting__offering" id="{{ item.id }}" aria-labelledby="{{ item.id }}-name">
         <h3 id="{{ item.id }}-name">{{ item.name }}</h3>
@@ -87,12 +93,6 @@
             {{ cta(intro.cta, intro.action, intro.href, intro.analytics_event, item.id, item.engagement_type, 'services') }}{% endif %}</p>
     </article>
     {% endfor %}
-    <article class="consulting__offering" id="{{ intro.id }}" aria-labelledby="{{ intro.id }}-name">
-        <h3 id="{{ intro.id }}-name">{{ intro.name }}</h3>
-        <p><strong>Free</strong> · {{ intro.duration }}</p>
-        <p>{{ intro.summary }}</p>
-        <p>{{ cta(intro.cta, intro.action, intro.href, intro.analytics_event, intro.id, location='services') }}</p>
-    </article>
     {% if policies %}
     <div class="consulting__policies" id="policies">
         <h3>Session and engagement policies</h3>
