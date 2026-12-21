@@ -4,6 +4,7 @@ import json
 import os
 import re
 from typing import Iterable
+from urllib.parse import urljoin
 
 import requests
 from flask import Response, abort, jsonify, redirect, render_template, request
@@ -127,7 +128,7 @@ def canonical_pages() -> list[dict[str, str]]:
             {
                 "endpoint": "consulting",
                 "path": "/consulting",
-                "canonical_url": absolute_url("/consulting"),
+                "canonical_url": consulting_config.CANONICAL_URL,
                 "title": "Consulting",
                 "description": "Independent software architecture and technology advisory.",
             }
@@ -927,8 +928,10 @@ def consulting_page():
     current = consulting.state()
     if not current.enabled:
         abort(404)
-    page_url = absolute_url("/consulting")
-    ld = consulting.json_ld(person_json_ld()["@graph"], page_url, absolute_url("/"))
+    page_url = consulting_config.CANONICAL_URL
+    ld = consulting.json_ld(
+        person_json_ld()["@graph"], page_url, urljoin(page_url, "/")
+    )
     return render_markdown_or_html(
         "consulting.html",
         consulting.markdown(current, consulting_config.CONTACT_EMAIL),
@@ -947,6 +950,7 @@ def consulting_page():
         policies=consulting.policies(),
         owner_actions=consulting.owner_actions(current) if not current.public else [],
         linkedin_url=site_profile()["social"]["linkedin"],
+        analytics=consulting_config.ANALYTICS_ENABLED,
     )
 
 

@@ -38,6 +38,14 @@ OWNER_APPROVALS = {
 # False to suspend booking without hiding the page.
 BOOKING_ENABLED = False
 
+# Final public URL of the page, used for its canonical link, sitemap entry and
+# structured data. www.elihickox.com permanently redirects to this apex host.
+CANONICAL_URL = "https://elihickox.com/consulting"
+
+# The site-wide Google Analytics tag stays off on this page until a privacy notice
+# covering it is published (Google Analytics Terms, section 7).
+ANALYTICS_ENABLED = False
+
 # Same address as PUBLIC_EMAIL in app/views.py and the site footer.
 CONTACT_EMAIL = "eli@elihickox.com"
 
@@ -354,8 +362,8 @@ PROCESS = [
     ),
     (
         "Select an engagement",
-        "Book a paid advisory session for a focused question, or request a proposal "
-        "for a scoped project or fractional engagement.",
+        "Choose a focused advisory session for a specific question, or a scoped "
+        "project or fractional engagement for larger work.",
     ),
     (
         "Work together",

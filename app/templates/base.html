@@ -36,6 +36,7 @@
     </script>
     {% endif %}
 
+    {% if analytics is not defined or analytics %}
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-6PTXW2PLTM"></script>
     <script>
@@ -44,6 +45,7 @@
       gtag('js', new Date());
       gtag('config', 'G-6PTXW2PLTM');
     </script>
+    {% endif %}
 
     <link rel="stylesheet" href="{{ static('css/main.css') }}">
 

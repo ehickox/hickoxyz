@@ -87,6 +87,11 @@ def offerings(current: ConsultingState, config=default_config) -> list[dict]:
             item["action"], item["href"] = "inquire", "#inquiry"
         else:
             item["action"], item["href"] = "none", None
+            item["cta"] = (
+                "Booking is not open yet"
+                if offering["kind"] == "booking"
+                else "Inquiries are not open yet"
+            )
         items.append(item)
     return items
 
@@ -100,6 +105,7 @@ def intro_call(current: ConsultingState, config=default_config) -> dict:
         item["cta"] = "Request a free introductory call"
     else:
         item["action"], item["href"] = "none", None
+        item["cta"] = "Introductory calls are not open yet"
     return item
 
 

@@ -38,7 +38,7 @@
     {% endfor %}
     <p class="consulting__actions">
         {{ cta(primary_label, primary_action, primary_href, 'consultation_cta_clicked', 'advisory-session', location='hero') }}
-        {{ cta(intro.cta, intro.action, intro.href, intro.analytics_event, intro.id, location='hero') }}
+        {% if intro.action != 'none' %}{{ cta(intro.cta, intro.action, intro.href, intro.analytics_event, intro.id, location='hero') }}{% endif %}
     </p>
     <p>{{ cfg.HERO.metadata | join(' · ') }}</p>
 </section>
@@ -83,7 +83,7 @@
             {% endfor %}
         </ul>
         {% if item.includes %}<p>{{ item.includes }}</p>{% endif %}
-        <p class="consulting__actions">{{ cta(item.cta, item.action, item.href, item.analytics_event, item.id, item.engagement_type, 'services') }}{% if item.kind == 'proposal' %}
+        <p class="consulting__actions">{{ cta(item.cta, item.action, item.href, item.analytics_event, item.id, item.engagement_type, 'services') }}{% if item.kind == 'proposal' and intro.action != 'none' %}
             {{ cta(intro.cta, intro.action, intro.href, intro.analytics_event, item.id, item.engagement_type, 'services') }}{% endif %}</p>
     </article>
     {% endfor %}
@@ -173,11 +173,9 @@
     <p>{{ cfg.FINAL_CTA.text }}</p>
     <p class="consulting__actions">
         {{ cta(primary_label, primary_action, primary_href, 'consultation_cta_clicked', 'advisory-session', location='final') }}
-        {{ cta(intro.cta, intro.action, intro.href, intro.analytics_event, intro.id, location='final') }}
+        {% if intro.action != 'none' %}{{ cta(intro.cta, intro.action, intro.href, intro.analytics_event, intro.id, location='final') }}{% endif %}
         {% if state.inquiries %}
         {{ cta('Get in touch', 'link', '#inquiry', 'engagement_inquiry_started', location='final') }}
-        {% else %}
-        {{ cta('Get in touch', 'none', None, '') }}
         {% endif %}
     </p>
     {% if cfg.AVAILABILITY_MESSAGE %}<p>{{ cfg.AVAILABILITY_MESSAGE }}</p>{% endif %}

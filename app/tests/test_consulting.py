@@ -205,7 +205,7 @@ def test_inquiry_mode_is_public_with_form_and_no_booking(client, configure):
         assert f"<option>{option}</option>" in body
     assert "Paid booking is not open yet." in body
     assert 'href="/consulting"' in client.get("/").get_data(as_text=True)
-    assert "<loc>https://www.elihickox.com/consulting</loc>" in client.get(
+    assert "<loc>https://elihickox.com/consulting</loc>" in client.get(
         "/sitemap.xml"
     ).get_data(as_text=True)
 
@@ -329,7 +329,7 @@ def test_seo_metadata_and_structured_data(client):
 
     assert f"<title>{html.escape(consulting_config.SEO['title'])}</title>" in body
     assert f'content="{html.escape(consulting_config.SEO["description"])}"' in body
-    assert '<link rel="canonical" href="https://www.elihickox.com/consulting">' in body
+    assert '<link rel="canonical" href="https://elihickox.com/consulting">' in body
     assert 'property="og:title"' in body
     raw = body.split('<script type="application/ld+json">', 1)[1].split("</script>", 1)[
         0
@@ -490,7 +490,7 @@ def test_intro_call_is_free_and_non_committal(client):
         "either party to an engagement. Substantive technical review and advice are "
         "part of paid work.</p>"
     ) in intro
-    assert 'aria-disabled="true">Book a free introductory call' in intro
+    assert 'aria-disabled="true">Introductory calls are not open yet' in intro
 
 
 def test_intro_call_link_needs_inquiry_approval_and_booking_switch(client, configure):
@@ -758,10 +758,10 @@ def test_listed_release_is_indexed_and_linked(client):
     assert response.status_code == 200
     assert "X-Robots-Tag" not in response.headers
     assert '<meta name="robots" content="INDEX, FOLLOW">' in body
-    assert '<link rel="canonical" href="https://www.elihickox.com/consulting">' in body
+    assert '<link rel="canonical" href="https://elihickox.com/consulting">' in body
     assert 'data-consulting-mode="listed"' in body
     assert "Preview." not in body and "Before launch:" not in body
-    assert "<loc>https://www.elihickox.com/consulting</loc>" in client.get(
+    assert "<loc>https://elihickox.com/consulting</loc>" in client.get(
         "/sitemap.xml"
     ).get_data(as_text=True)
     assert 'href="/consulting"' in client.get("/").get_data(as_text=True)
@@ -838,3 +838,71 @@ def test_primary_cta_does_not_offer_booking_while_booking_is_off(client, configu
     hero = body.split('id="consulting-title"', 1)[1].split("</section>", 1)[0]
     assert f'href="{BOOKING_URL}-advisory-session"' in hero
     assert ">Book an advisory session</a>" in hero
+
+
+def test_canonical_discovery_uses_final_apex_host(client):
+    _, body = page(client)
+    url = "https://elihickox.com/consulting"
+
+    assert consulting_config.CANONICAL_URL == url
+    assert f'<link rel="canonical" href="{url}">' in body
+    assert f'<meta property="og:url" content="{url}">' in body
+    assert f"<loc>{url}</loc>" in client.get("/sitemap.xml").get_data(as_text=True)
+    assert "www.elihickox.com/consulting" not in client.get("/sitemap.xml").get_data(
+        as_text=True
+    )
+    pages = client.get("/api/agent-profile").get_json()["canonical_pages"]
+    assert {"path": "/consulting", "canonical_url": url}.items() <= next(
+        p for p in pages if p["path"] == "/consulting"
+    ).items()
+    raw = body.split('<script type="application/ld+json">', 1)[1].split("</script>", 1)[
+        0
+    ]
+    graph = json.loads(raw)["@graph"]
+    profile = next(node for node in graph if node["@type"] == "ProfilePage")
+    assert profile["url"] == url and profile["@id"] == f"{url}#page"
+    crumbs = next(node for node in graph if node["@type"] == "BreadcrumbList")
+    assert [item["item"] for item in crumbs["itemListElement"]] == [
+        "https://elihickox.com/",
+        url,
+    ]
+    assert "www.elihickox.com/consulting" not in body
+
+
+def test_google_analytics_not_loaded_on_consulting_page(client):
+    _, body = page(client)
+
+    assert consulting_config.ANALYTICS_ENABLED is False
+    assert "googletagmanager.com" not in body
+    assert "gtag(" not in body
+    assert "G-6PTXW2PLTM" not in body
+
+
+def test_google_analytics_unchanged_on_other_pages(client):
+    for path in ("/", "/about", "/projects"):
+        body = client.get(path).get_data(as_text=True)
+        assert "googletagmanager.com/gtag/js?id=G-6PTXW2PLTM" in body, path
+
+
+def test_google_analytics_can_be_reenabled_from_config(client, monkeypatch):
+    monkeypatch.setattr(consulting_config, "ANALYTICS_ENABLED", True)
+    _, body = page(client)
+
+    assert "googletagmanager.com/gtag/js?id=G-6PTXW2PLTM" in body
+
+
+def test_no_booking_language_while_booking_and_inquiries_are_off(client):
+    _, body = page(client)
+    visible = re.sub(r"<script.*?</script>", "", body, flags=re.S)
+
+    assert not consulting.state().booking and not consulting.state().inquiries
+    assert not re.search(r"\bBook\b", visible)
+    assert "Get in touch" not in visible
+    assert "Request a proposal" not in visible
+    assert "Booking is not open yet" in visible
+    assert "Inquiries are not open yet" in visible
+    assert "Introductory calls are not open yet" in visible
+    assert "View services and pricing" in visible
+    process = body.split('id="process"', 1)[1].split("</section>", 1)[0]
+    assert "Choose a focused advisory session" in process
+    assert "Book" not in process
