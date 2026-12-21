@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+
+{% macro cta(label, action, href, event, offering='', engagement='', location='') -%}
+{%- if action == 'none' -%}
+<span class="consulting__cta consulting__cta--off" aria-disabled="true">{{ label }}</span>
+{%- else -%}
+<a class="consulting__cta" href="{{ href }}" data-analytics="{{ event }}"{% if offering %} data-offering="{{ offering }}"{% endif %}{% if engagement %} data-engagement="{{ engagement }}"{% endif %}{% if location %} data-location="{{ location }}"{% endif %}{% if action == 'book' %} data-booking-link rel="noopener"{% endif %}>{{ label }}</a>
+{%- endif -%}
+{%- endmacro %}
+
+{% block body %}
+{% set session = offerings | selectattr('id', 'equalto', 'advisory-session') | first %}
+{% if session and session.action == 'book' %}
+{% set primary_label, primary_action, primary_href = 'Book an advisory session', 'book', session.href %}
+{% else %}
+{% set primary_label, primary_action, primary_href = 'View services and pricing', 'link', '#services' %}
+{% endif %}
+<div class="consulting" data-consulting-mode="{{ state.mode }}" data-consulting-analytics="{{ 'on' if analytics else 'off' }}">
+
+{% if not state.public %}
+<div class="consulting__preview" role="note" aria-label="Preview notice">
+    <p><strong>Preview.</strong> This page is for owner review. It is not indexed, not linked from the site, and takes no bookings or inquiries.</p>
+    {% if owner_actions %}
+    <p>Before launch:</p>
+    <ul>
+        {% for action in owner_actions %}<li>{{ action }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</div>
+{% endif %}
+
+<section class="intro" aria-labelledby="consulting-title">
+    <p class="consulting__eyebrow">{{ cfg.HERO.eyebrow }}</p>
+    <h1 id="consulting-title">{{ cfg.HERO.headline }}</h1>
+    <p><em>{{ cfg.DESIGNATION }}</em><br>{{ cfg.POSITIONING }}</p>
+    {% for paragraph in cfg.HERO.paragraphs %}<p>{{ paragraph }}</p>
+    {% endfor %}
+    <p class="consulting__actions">
+        {{ cta(primary_label, primary_action, primary_href, 'consultation_cta_clicked', 'advisory-session', location='hero') }}
+        {% if intro.action != 'none' %}{{ cta(intro.cta, intro.action, intro.href, intro.analytics_event, intro.id, location='hero') }}{% endif %}
+    </p>
+    <p>{{ cfg.HERO.metadata | join(' · ') }}</p>
+</section>
+
+<section aria-labelledby="credentials">
+    <h2 id="credentials">Professional credentials</h2>
+    <ul>
+        {% for item in cfg.CREDENTIALS %}
+        <li>{{ item.text }}{% if item.link %} (<a href="{{ item.link }}">{{ item.link_label }}</a>){% endif %}</li>
+        {% endfor %}
+    </ul>
+    <p>
+        More on the <a href="{{ url_for('about') }}">About</a> page and
+        <a href="{{ linkedin_url }}" data-analytics="linkedin_reference_clicked" data-location="credentials">LinkedIn</a>.
+        Company names describe past and present roles only; they do not imply endorsement of this practice.
+    </p>
+</section>
+
+<section aria-labelledby="expertise">
+    <h2 id="expertise">Areas of expertise</h2>
+    <div class="consulting__grid">
+        {% for area in cfg.EXPERTISE %}
+        <div>
+            <h3>{{ area.title }}</h3>
+            <p>{{ area.description }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section aria-labelledby="services">
+    <h2 id="services">Services and pricing</h2>
+    <p>Three ways to engage: a single paid advisory session, a scoped project, or an ongoing fractional role.</p>
+    {% for item in offerings %}
+    <article class="consulting__offering" id="{{ item.id }}" aria-labelledby="{{ item.id }}-name">
+        <h3 id="{{ item.id }}-name">{{ item.name }}</h3>
+        <p><strong>{{ item.price }}</strong>{% if item.duration %} · {{ item.duration }}{% endif %} · {{ item.booking_note }}</p>
+        <p>{{ item.summary }}</p>
+        <p>{{ item.list_label }}:</p>
+        <ul>
+            {% for point in item['items'] %}<li>{{ point }}</li>
+            {% endfor %}
+        </ul>
+        {% if item.includes %}<p>{{ item.includes }}</p>{% endif %}
+        <p class="consulting__actions">{{ cta(item.cta, item.action, item.href, item.analytics_event, item.id, item.engagement_type, 'services') }}{% if item.kind == 'proposal' and intro.action != 'none' %}
+            {{ cta(intro.cta, intro.action, intro.href, intro.analytics_event, item.id, item.engagement_type, 'services') }}{% endif %}</p>
+    </article>
+    {% endfor %}
+    <article class="consulting__offering" id="{{ intro.id }}" aria-labelledby="{{ intro.id }}-name">
+        <h3 id="{{ intro.id }}-name">{{ intro.name }}</h3>
+        <p><strong>Free</strong> · {{ intro.duration }}</p>
+        <p>{{ intro.summary }}</p>
+        <p>{{ cta(intro.cta, intro.action, intro.href, intro.analytics_event, intro.id, location='services') }}</p>
+    </article>
+    {% if policies %}
+    <div class="consulting__policies" id="policies">
+        <h3>Session and engagement policies</h3>
+        {% for entry in policies %}
+        <div id="policy-{{ entry.id }}">
+            <h4>{{ entry.title }}</h4>
+            {% for paragraph in entry.paragraphs %}<p>{{ paragraph }}</p>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% if not state.booking %}
+    <p>Paid booking is not open yet.{% if state.inquiries %} Use the inquiry form below to arrange a session.{% endif %}</p>
+    {% endif %}
+    {% if state.booking %}
+    <p>
+        Bookings and payment are handled by the booking provider; card details never reach this site.
+        <a href="{{ cfg.TERMS_URL }}">Consulting terms</a> · <a href="{{ cfg.PRIVACY_URL }}">Privacy</a>
+    </p>
+    {% endif %}
+</section>
+
+{% if recommendations %}
+<section aria-labelledby="recommendations">
+    <h2 id="recommendations">What former colleagues say</h2>
+    {% for rec in recommendations %}
+    <figure class="consulting__recommendation">
+        {% for excerpt in rec.excerpts %}
+        <blockquote><p>“{{ excerpt }}”</p></blockquote>
+        {% endfor %}
+        <figcaption>
+            {{ rec.author_name }}<br>
+            {{ rec.relationship }}{% if rec.organization %}, {{ rec.organization }}{% endif %} ·
+            <a href="{{ rec.source_url }}" data-analytics="linkedin_reference_clicked" data-location="recommendations">{{ rec.source_label }}</a>
+        </figcaption>
+        {% if rec.summary %}<p><em>Summary of the recommendation (paraphrased):</em> {{ rec.summary }}</p>{% endif %}
+    </figure>
+    {% endfor %}
+</section>
+{% endif %}
+
+{% if featured %}
+<section aria-labelledby="writing">
+    <h2 id="writing">Selected writing and work</h2>
+    <ul>
+        {% for item in featured %}
+        <li>
+            <a href="{{ item.url }}" data-analytics="featured_article_clicked" data-location="writing">{{ item.title }}</a>
+            ({{ item.kind }}{% if item.date %}, <time datetime="{{ item.date }}">{{ item.date }}</time>{% endif %})
+            — {{ item.description }}
+        </li>
+        {% endfor %}
+    </ul>
+    <p><a href="{{ cfg.WRITING_URL }}" data-analytics="featured_article_clicked" data-location="writing-all">Explore my technical writing</a></p>
+</section>
+{% endif %}
+
+<section aria-labelledby="process">
+    <h2 id="process">How engagements work</h2>
+    <ol class="consulting__process">
+        {% for title, text in cfg.PROCESS %}
+        <li><strong>{{ '%02d' % loop.index }} — {{ title }}.</strong> {{ text }}</li>
+        {% endfor %}
+    </ol>
+</section>
+
+<section aria-labelledby="faq">
+    <h2 id="faq">Frequently asked questions</h2>
+    {% for question, answer in faq %}
+    <h3>{{ question }}</h3>
+    <p>{{ answer }}</p>
+    {% endfor %}
+</section>
+
+<section aria-labelledby="contact">
+    <h2 id="contact">{{ cfg.FINAL_CTA.headline }}</h2>
+    <p>{{ cfg.FINAL_CTA.text }}</p>
+    <p class="consulting__actions">
+        {{ cta(primary_label, primary_action, primary_href, 'consultation_cta_clicked', 'advisory-session', location='final') }}
+        {% if intro.action != 'none' %}{{ cta(intro.cta, intro.action, intro.href, intro.analytics_event, intro.id, location='final') }}{% endif %}
+        {% if state.inquiries %}
+        {{ cta('Get in touch', 'link', '#inquiry', 'engagement_inquiry_started', location='final') }}
+        {% endif %}
+    </p>
+    {% if cfg.AVAILABILITY_MESSAGE %}<p>{{ cfg.AVAILABILITY_MESSAGE }}</p>{% endif %}
+
+    <h3 id="inquiry">Engagement inquiry</h3>
+    {% if state.inquiries %}
+    <p>Sending opens your email app with the inquiry filled in, addressed to <a href="mailto:{{ cfg.CONTACT_EMAIL }}">{{ cfg.CONTACT_EMAIL }}</a>. Nothing is stored on this site.</p>
+    <p><strong>{{ cfg.CONFIDENTIALITY_WARNING }}</strong></p>
+    <form class="consulting__form" id="inquiry-form" action="mailto:{{ cfg.CONTACT_EMAIL }}" method="post" enctype="text/plain" data-email="{{ cfg.CONTACT_EMAIL }}">
+        <p><label for="inq-name">Name (required)</label><input id="inq-name" name="name" autocomplete="name" required maxlength="120"></p>
+        <p><label for="inq-email">Business email (required)</label><input id="inq-email" name="email" type="email" autocomplete="email" required maxlength="200"></p>
+        <p><label for="inq-company">Company (required)</label><input id="inq-company" name="company" autocomplete="organization" required maxlength="160"></p>
+        <p><label for="inq-type">Engagement type (required)</label>
+            <select id="inq-type" name="engagement_type" required>
+                <option value="">Choose one</option>
+                {% for type in cfg.ENGAGEMENT_TYPES %}<option>{{ type }}</option>
+                {% endfor %}
+            </select></p>
+        <p><label for="inq-challenge">Description of the challenge (required)</label><textarea id="inq-challenge" name="challenge" rows="6" required maxlength="1500"></textarea></p>
+        <p><label for="inq-website">Company website</label><input id="inq-website" name="website" type="url" maxlength="200" placeholder="https://"></p>
+        <p><label for="inq-budget">Estimated budget</label>
+            <select id="inq-budget" name="budget">
+                <option value="">Prefer not to say</option>
+                {% for option in cfg.BUDGET_OPTIONS %}<option>{{ option }}</option>
+                {% endfor %}
+            </select></p>
+        <p><label for="inq-start">Desired start date</label><input id="inq-start" name="start" type="date"></p>
+        <p><label for="inq-duration">Expected duration</label><input id="inq-duration" name="duration" maxlength="120"></p>
+        <p><label for="inq-more">Additional information</label><textarea id="inq-more" name="more" rows="3" maxlength="600"></textarea></p>
+        <div id="inquiry-error" class="consulting__error" role="alert"></div>
+        <p><button type="submit">Open email with this inquiry</button></p>
+        <div id="inquiry-status" role="status" aria-live="polite"></div>
+    </form>
+    {% else %}
+    <p>Consulting inquiries are not open yet.</p>
+    {% endif %}
+</section>
+
+</div>
+<script src="{{ static('js/consulting.js') }}" defer></script>
+{% endblock %}
