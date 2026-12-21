@@ -41,10 +41,9 @@ The preview page shows a box listing the owner actions still outstanding. It's c
 
 ## What to edit
 
-- **Offerings, prices, durations:** `OFFERINGS` holds the three ways to engage:
+- **Offerings, prices, durations:** `OFFERINGS` holds the two ways to engage:
   - **Technical Advisory Session:** $350, prepaid, 60 minutes, no larger commitment. Preparation is limited to reading a brief of up to one page, and follow-up to a short email recap.
-  - **Architecture Review & Technical Due Diligence:** inquiry and proposal, four-hour minimum (`minimum_hours`). It has no fixed price, so `price_usd = None` renders "By proposal".
-  - **Fractional Chief Architect:** from $5,000 a month by proposal. It excludes on-call support and implementation work.
+  - **Fractional CTO:** from $5,000 a month by proposal. It excludes on-call support and implementation work.
 
   Change `price_usd`; mark a starting price with `price_prefix = "from"`. Hide an offering with `visible = False`.
 - **Free introductory call:** `INTRO_CALL` (30 minutes). It covers fit and scope for potential engagements with a four-hour minimum. It does not commit either side, and substantive review and advice are kept for paid work.
@@ -93,7 +92,7 @@ The site has no mail-sending infrastructure, and the owner chose no new environm
 ## Going live (owner actions, in order)
 
 1. **Listed release (prepared):** on 2026-12-21 the owner directed going live with booking disabled so search engines can index the page. `MODE = "listed"` and `public_listing_authorized = True`. All other approvals stay `False`, and `BOOKING_ENABLED = False`. Deploying puts the page in the navigation, sitemap and search indexes, with no inquiry form, booking or payment. To withdraw it, set `MODE = "preview"` (unindexed) or `"off"` (404) and deploy.
-2. **Wording (decided):** the AnySoft credential reads "Chief Architect and Founding Engineer at AnySoft". Elsewhere on the page (hero, SEO description, structured data) Eli is a Software Architect or Staff Engineer. The service name "Fractional Chief Architect" is unchanged.
+2. **Wording (decided):** the AnySoft credential reads "Chief Architect and Founding Engineer at AnySoft". Elsewhere on the page (hero, SEO description, structured data) Eli is a Software Architect or Staff Engineer. The service name is "Fractional CTO" (owner direction on 2026-12-21; it replaced "Fractional Chief Architect", and the "Architecture Review & Technical Due Diligence" offering was removed).
 3. **Zachary Collins excerpts:** approved by the owner on 2026-12-21, so `publication_permission = "approved"`.
 4. Confirm the business, tax, contractual and benefits review (PRD section 19): `commercial_review_confirmed = True`.
 5. **Inquiries:** set `inquiries_authorized = True` and `MODE = "inquiry"`.
