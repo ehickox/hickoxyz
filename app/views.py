@@ -8,7 +8,8 @@ from typing import Iterable
 import requests
 from flask import Response, abort, jsonify, redirect, render_template, request
 
-from app import app
+from app import app, consulting
+from app import consulting_config
 from app.controller import get_projects, get_works
 
 SITE_URL = os.environ.get("SITE_URL", "https://www.elihickox.com").rstrip("/")
@@ -47,7 +48,15 @@ ACQUISITION_URLS = {
     ),
 }
 
-HTML_ENDPOINTS = {"index", "about", "projects", "works", "docs_api", "henry"}
+HTML_ENDPOINTS = {
+    "index",
+    "about",
+    "projects",
+    "works",
+    "docs_api",
+    "henry",
+    "consulting",
+}
 TRUMP_GIFT_URL = "https://contribute.trumpaccount.com/henryh-fb3b8ce8/"
 UGIFT_CODE = "C42-96P"
 UGIFT_URL = f"https://www.ugift529.com/home.html?id={UGIFT_CODE}"
@@ -69,7 +78,7 @@ def absolute_url(path: str) -> str:
 
 
 def canonical_pages() -> list[dict[str, str]]:
-    return [
+    pages = [
         {
             "endpoint": "index",
             "path": "/",
@@ -113,6 +122,17 @@ def canonical_pages() -> list[dict[str, str]]:
             "description": "Contribute to Henry Hickox's 529 college savings or Trump Account.",
         },
     ]
+    if consulting.state().public:
+        pages.append(
+            {
+                "endpoint": "consulting",
+                "path": "/consulting",
+                "canonical_url": absolute_url("/consulting"),
+                "title": "Consulting",
+                "description": "Independent software architecture and technology advisory.",
+            }
+        )
+    return pages
 
 
 def hiring_summary() -> str:
@@ -777,8 +797,15 @@ def skill_documents() -> dict[str, str]:
     }
 
 
+@app.context_processor
+def consulting_navigation():
+    return {"consulting_public": consulting.state().public}
+
+
 @app.after_request
 def add_agent_headers(response: Response):
+    if request.endpoint == "consulting" and not consulting.state().public:
+        response.headers["X-Robots-Tag"] = "noindex, nofollow"
     if request.endpoint in HTML_ENDPOINTS:
         append_vary(response, "Accept")
         response.headers.add(
@@ -892,6 +919,34 @@ def henry():
         trump_gift_url=TRUMP_GIFT_URL,
         ugift_code=UGIFT_CODE,
         ugift_url=UGIFT_URL,
+    )
+
+
+@app.route("/consulting", endpoint="consulting")
+def consulting_page():
+    current = consulting.state()
+    if not current.enabled:
+        abort(404)
+    page_url = absolute_url("/consulting")
+    ld = consulting.json_ld(person_json_ld()["@graph"], page_url, absolute_url("/"))
+    return render_markdown_or_html(
+        "consulting.html",
+        consulting.markdown(current, consulting_config.CONTACT_EMAIL),
+        title=consulting_config.SEO["title"],
+        description=consulting_config.SEO["description"],
+        canonical_url=page_url,
+        robots="INDEX, FOLLOW" if current.public else "NOINDEX, NOFOLLOW",
+        person_json_ld=json.dumps(ld, indent=2, ensure_ascii=True),
+        state=current,
+        cfg=consulting_config,
+        offerings=consulting.offerings(current),
+        intro=consulting.intro_call(current),
+        recommendations=consulting.recommendations(),
+        featured=consulting.featured_work(),
+        faq=consulting.faq(),
+        policies=consulting.policies(),
+        owner_actions=consulting.owner_actions(current) if not current.public else [],
+        linkedin_url=site_profile()["social"]["linkedin"],
     )
 
 

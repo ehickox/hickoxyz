@@ -72,8 +72,78 @@ samp {
   overflow-wrap: anywhere;
 }
 
+.consulting a:focus-visible,
+.consulting button:focus-visible,
+.consulting input:focus-visible,
+.consulting select:focus-visible,
+.consulting textarea:focus-visible {
+  outline: 2px solid #000000;
+  outline-offset: 2px;
+}
+
+.consulting__preview {
+  border: 1px solid #000000;
+  padding: 0 1em;
+  margin-bottom: 1em;
+}
+
+.consulting__eyebrow {
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  margin-bottom: 0;
+}
+
+.consulting__actions .consulting__cta + .consulting__cta {
+  margin-left: 1em;
+}
+
+.consulting__cta--off {
+  color: #555555;
+}
+
+.consulting__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16em, 1fr));
+  column-gap: 2em;
+}
+
+.consulting__offering {
+  border-top: 1px solid #cccccc;
+}
+
+.consulting__recommendation {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.consulting__form label {
+  display: block;
+}
+
+.consulting__form input,
+.consulting__form select,
+.consulting__form textarea {
+  font: inherit;
+  width: 100%;
+  max-width: 32em;
+  box-sizing: border-box;
+}
+
+.consulting__error {
+  color: #a00000;
+}
+
 @media (max-width: 640px) {
   body {
     margin: 0.6em;
+  }
+
+  .consulting__actions .consulting__cta {
+    display: block;
+    margin: 0.4em 0;
+  }
+
+  .consulting__actions .consulting__cta + .consulting__cta {
+    margin-left: 0;
   }
 }

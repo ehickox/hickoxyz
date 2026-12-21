@@ -51,6 +51,7 @@
     <li><a href="{{ url_for('about') }}">About</a></li>
     <li><a href="{{ url_for('projects') }}">Projects</a></li>
     <li><a href="{{ url_for('works') }}">Collected Works</a></li>
+    {% if consulting_public %}<li><a href="{{ url_for('consulting') }}">Consulting</a></li>{% endif %}
     <li><a href="https://patents.justia.com/inventor/eli-spencer-hickox">Patents</a></li>
     <li><a href="{{ url_for('blog') }}">Blog</a></li>
     <li><a href="{{ url_for('docs_api') }}">API Documentation</a></li>

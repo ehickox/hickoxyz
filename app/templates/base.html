@@ -6,7 +6,7 @@
     <title>{% if title %}{{title}}{% else %}{{ default_page_title or "Eli Hickox — Software Architect" }}{% endif %}</title>
     <meta name="description" content="{{ description or site_description or "Software Architect based in the San Francisco Bay Area, specializing in agentic architecture, AI infrastructure, and scalable systems. Named inventor on two US patents; currently Chief Architect at AnySoft." }}">
     <meta name="author" content="Eli Hickox">
-    <meta name="robots" content="INDEX, FOLLOW">
+    <meta name="robots" content="{{ robots or "INDEX, FOLLOW" }}">
     <meta name="keywords" content="eli hickox, chief architect, software architect, software engineer, university of illinois, salesforce, salesforceiq, relateiq, split software, split.io, anysoft, anysoft.app, data engineer, backend engineer, agentic architecture, AI infrastructure, patents">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     
@@ -78,6 +78,10 @@
             |
             {% if request.endpoint == 'works' %}<strong>Works</strong>{% else %}<a href="{{ url_for('works') }}">Works</a>{% endif %}
             |
+            {% if consulting_public %}
+            {% if request.endpoint == 'consulting' %}<strong>Consulting</strong>{% else %}<a href="{{ url_for('consulting') }}">Consulting</a>{% endif %}
+            |
+            {% endif %}
             <a href="https://patents.justia.com/inventor/eli-spencer-hickox">Patents</a>
             |
             <a href="{{ url_for('blog') }}">Blog</a>
