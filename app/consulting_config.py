@@ -221,38 +221,8 @@ OFFERINGS = [
         "visible": True,
     },
     {
-        "id": "architecture-review",
-        "name": "Architecture Review & Technical Due Diligence",
-        "kind": "proposal",
-        "price_usd": None,
-        "price_prefix": "",
-        "price_suffix": "",
-        "minimum_hours": 4,
-        "duration": "Four-hour minimum",
-        "booking_note": "Inquiry and proposal.",
-        "summary": (
-            "A scoped project to review an existing or planned architecture, or to "
-            "assess a software company, product, or technology platform for an "
-            "investment or acquisition decision."
-        ),
-        "list_label": "Potential deliverables",
-        "items": [
-            "Architecture assessment.",
-            "Technical risk identification.",
-            "Scalability and maintainability evaluation.",
-            "Engineering maturity assessment.",
-            "Written findings and recommendations.",
-        ],
-        "includes": "",
-        "cta": "Request a proposal",
-        "analytics_event": "engagement_inquiry_started",
-        "engagement_type": "Architecture review",
-        "booking_url": "",
-        "visible": True,
-    },
-    {
-        "id": "fractional-chief-architect",
-        "name": "Fractional Chief Architect",
+        "id": "fractional-cto",
+        "name": "Fractional CTO",
         "kind": "proposal",
         "price_usd": 5000,
         "price_prefix": "from",
@@ -275,7 +245,7 @@ OFFERINGS = [
         "includes": "",
         "cta": "Discuss a fractional engagement",
         "analytics_event": "engagement_inquiry_started",
-        "engagement_type": "Fractional Chief Architect",
+        "engagement_type": "Fractional CTO",
         "booking_url": "",
         "visible": True,
     },
@@ -407,7 +377,7 @@ FAQ = [
     ),
     (
         "Do you offer ongoing support?",
-        "Fractional Chief Architect arrangements may be agreed by proposal, with a "
+        "Fractional CTO arrangements may be agreed by proposal, with a "
         "defined scope and monthly allocation.",
     ),
     (
@@ -427,9 +397,7 @@ FINAL_CTA = {
 }
 
 ENGAGEMENT_TYPES = [
-    "Architecture review",
-    "Technical due diligence",
-    "Fractional Chief Architect",
+    "Fractional CTO",
     "AI and infrastructure advisory",
     "Other",
 ]

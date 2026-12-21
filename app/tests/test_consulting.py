@@ -95,8 +95,7 @@ def test_preview_page_renders_all_sections_in_order(client):
     assert positions == sorted(positions)
     for name in (
         "Technical Advisory Session",
-        "Architecture Review &amp; Technical Due Diligence",
-        "Fractional Chief Architect",
+        "Fractional CTO",
         "Free introductory call",
     ):
         assert name in body
@@ -232,11 +231,11 @@ def test_active_mode_links_booking_and_keeps_proposals_as_inquiries(client, conf
 
     # Paid session: offering, hero and final CTA.
     assert body.count(f'href="{BOOKING_URL}-advisory-session"') == 3
-    # Intro call: hero, final CTA, its own block and both proposal offerings.
-    assert body.count(f'href="{INTRO_URL}"') == 5
-    assert body.count("data-booking-link") == 8
+    # Intro call: hero, final CTA, its own block and the proposal offering.
+    assert body.count(f'href="{INTRO_URL}"') == 4
+    assert body.count("data-booking-link") == 7
     assert "https://example.test/terms" in body
-    for offering_id in ("architecture-review", "fractional-chief-architect"):
+    for offering_id in ("fractional-cto",):
         proposal = body.split(f'id="{offering_id}"', 1)[1].split("</article>", 1)[0]
         assert 'href="#inquiry"' in proposal
         assert f'href="{INTRO_URL}"' in proposal and BOOKING_URL not in proposal
@@ -260,7 +259,6 @@ def test_prices_come_from_config(client, configure, monkeypatch):
 
     assert "$425" in body and "$350" not in body
     assert "From $5,000/month" in body
-    assert "By proposal</strong> · Four-hour minimum" in body
 
 
 def test_unapproved_recommendations_are_never_published(client, configure):
@@ -339,21 +337,14 @@ def test_seo_metadata_and_structured_data(client):
     for expected in ("Person", "ProfilePage", "Service", "BreadcrumbList"):
         assert expected in types
     services = [node for node in graph if node["@type"] == "Service"]
-    assert len(services) == 3
+    assert len(services) == 2
     assert all(
         s["provider"]["@id"] == "https://www.elihickox.com/#person" for s in services
     )
     assert all(s["offers"]["@type"] == "Offer" for s in services)
     offers = {s["@id"].split("#")[1]: s["offers"] for s in services}
     assert offers["advisory-session"]["priceSpecification"]["price"] == 350
-    review = offers["architecture-review"]
-    assert "priceSpecification" not in review
-    assert review["eligibleQuantity"] == {
-        "@type": "QuantitativeValue",
-        "minValue": 4,
-        "unitCode": "HUR",
-    }
-    fractional = offers["fractional-chief-architect"]["priceSpecification"]
+    fractional = offers["fractional-cto"]["priceSpecification"]
     assert fractional["minPrice"] == 5000
     assert "750" not in raw and "deep-dive" not in raw
     assert "aggregateRating" not in raw and '"Review"' not in raw
@@ -420,7 +411,7 @@ def test_contact_email_matches_site_public_email(client, configure):
 def test_page_titles_owner_as_owner_requested(client):
     _, body = page(client)
 
-    text = body.replace("Fractional Chief Architect", "")
+    text = body.replace("Fractional CTO", "")
     assert "Chief Architect and Founding Engineer at AnySoft." in text
     assert text.count("Chief Architect") == 1
     assert "Software Architect and Staff Engineer" in body
@@ -435,13 +426,12 @@ def test_approved_zachary_collins_recommendation_is_published(client):
     assert section.count("<figure") == 1
 
 
-def test_three_ways_to_engage_and_no_deep_dive(client):
+def test_two_ways_to_engage_and_no_deep_dive(client):
     _, body = page(client)
 
     assert [item["id"] for item in consulting_config.OFFERINGS] == [
         "advisory-session",
-        "architecture-review",
-        "fractional-chief-architect",
+        "fractional-cto",
     ]
     assert "Deep Dive" not in body and "$750" not in body
     assert "deep_dive" not in body
@@ -465,12 +455,10 @@ def test_advisory_session_scope_is_conservative(client):
     ) in session
 
 
-def test_proposal_offerings_state_minimum_and_exclusions(client):
+def test_proposal_offering_states_price_and_exclusions(client):
     _, body = page(client)
 
-    review = body.split('id="architecture-review"', 1)[1].split("</article>", 1)[0]
-    assert "Four-hour minimum · Inquiry and proposal." in review
-    fractional = body.split('id="fractional-chief-architect"', 1)[1].split(
+    fractional = body.split('id="fractional-cto"', 1)[1].split(
         "</article>", 1
     )[0]
     assert "From $5,000/month" in fractional
