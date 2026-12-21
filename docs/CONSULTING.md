@@ -68,6 +68,8 @@ The preview page shows a box listing the owner actions still outstanding. It's c
 
 **Currently off:** `ANALYTICS_ENABLED = False` keeps the site-wide Google Analytics tag out of `/consulting` until a privacy notice covering it is published (Google Analytics Terms, section 7). Other pages are unchanged. With the tag absent, the page script sends nothing.
 
+The page also renders `data-consulting-analytics="off"`, and `consulting.js` sends nothing unless that attribute is `on`.
+
 When `ANALYTICS_ENABLED = True`, the page loads the site's existing Google Analytics tag (`gtag` in `base.html`), and the page script sends:
 
 - **Visits and clicks:** `consulting_page_view`, `consultation_cta_clicked` (paid session), `intro_call_cta_clicked` (free call), `linkedin_reference_clicked`, `featured_article_clicked`.
@@ -104,7 +106,7 @@ The site has no mail-sending infrastructure, and the owner chose no new environm
    - Then set `payments_authorized = True`, `BOOKING_ENABLED = True` and `MODE = "active"`.
 8. **Optional:** add a social sharing image (`og_image`). There is no suitable existing card, so none is set.
 
-**Canonical URL:** `CANONICAL_URL` is `https://elihickox.com/consulting`, because `www.elihickox.com` permanently redirects to the apex host. It's used for the page's canonical link, `og:url`, sitemap entry, `/api/agent-profile` entry and structured data. The rest of the site still uses `SITE_URL` (default `https://www.elihickox.com`); that is unchanged here. After deployment, check that `https://elihickox.com/consulting` returns 200 and isn't redirected.
+**Canonical URL:** `CANONICAL_URL` is `https://elihickox.com/consulting`, because `www.elihickox.com` permanently redirects to the apex host. It's used for the page's canonical link, `og:url`, sitemap entry, `/api/agent-profile` entry and structured data. The rest of the site still uses `SITE_URL` (default `https://www.elihickox.com`; `fly.toml` sets no override); that is unchanged here. Cloudflare performs the www-to-apex redirect, outside this repository. `robots.txt` points at `https://www.elihickox.com/sitemap.xml`, which redirects to the apex sitemap that lists this page's apex URL. Moving the whole site to the apex host (or dropping the redirect) is a separate decision. After deployment, check that `https://elihickox.com/consulting` returns 200 and isn't redirected.
 
 **Wording while closed:** when booking and inquiries are off, the page uses no booking language. The primary button reads "View services and pricing", and offering buttons read "Booking is not open yet" or "Inquiries are not open yet". The intro call reads "Introductory calls are not open yet", and its other buttons are hidden.
 

@@ -906,3 +906,28 @@ def test_no_booking_language_while_booking_and_inquiries_are_off(client):
     process = body.split('id="process"', 1)[1].split("</section>", 1)[0]
     assert "Choose a focused advisory session" in process
     assert "Book" not in process
+
+
+def test_rendered_consulting_html_has_no_analytics_loader_config_or_events(
+    client, configure
+):
+    listed = {"public_listing_authorized": True}
+    for mode, approvals in (("listed", listed), ("inquiry", APPROVED)):
+        configure(mode, approvals)
+        _, body = page(client)
+
+        assert consulting.state().public
+        assert "googletagmanager.com" not in body
+        assert "dataLayer" not in body
+        assert "gtag(" not in body
+        assert 'data-consulting-analytics="off"' in body
+    script = client.get("/static/js/consulting.js").get_data(as_text=True)
+    assert 'getAttribute("data-consulting-analytics") === "on"' in script
+    assert "if (!analyticsOn" in script
+
+
+def test_analytics_attribute_on_only_when_enabled(client, monkeypatch):
+    monkeypatch.setattr(consulting_config, "ANALYTICS_ENABLED", True)
+    _, body = page(client)
+
+    assert 'data-consulting-analytics="on"' in body

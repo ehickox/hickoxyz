@@ -15,7 +15,7 @@
 {% else %}
 {% set primary_label, primary_action, primary_href = 'View services and pricing', 'link', '#services' %}
 {% endif %}
-<div class="consulting" data-consulting-mode="{{ state.mode }}">
+<div class="consulting" data-consulting-mode="{{ state.mode }}" data-consulting-analytics="{{ 'on' if analytics else 'off' }}">
 
 {% if not state.public %}
 <div class="consulting__preview" role="note" aria-label="Preview notice">

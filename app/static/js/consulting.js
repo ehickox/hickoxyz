@@ -1,17 +1,21 @@
 /**
  * /consulting: analytics events and the email-based engagement inquiry.
  * Events carry only the event name, offering id and page location; never
- * form contents or personal details. Preview mode sends no events.
+ * form contents or personal details. Preview mode, and pages rendered with
+ * data-consulting-analytics="off", send no events.
  */
 (function () {
   var root = document.querySelector("[data-consulting-mode]");
   if (!root) return;
   var mode = root.getAttribute("data-consulting-mode");
+  var analyticsOn = root.getAttribute("data-consulting-analytics") === "on";
   var utm = utmParams();
   var inquiryStarted = false;
 
   function track(name, params) {
-    if (mode === "preview" || typeof window.gtag !== "function") return;
+    if (!analyticsOn || mode === "preview" || typeof window.gtag !== "function") {
+      return;
+    }
     window.gtag("event", name, params || {});
   }
 
