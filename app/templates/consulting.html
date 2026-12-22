@@ -129,7 +129,6 @@
             {{ rec.relationship }}{% if rec.organization %}, {{ rec.organization }}{% endif %} ·
             <a href="{{ rec.source_url }}" data-analytics="linkedin_reference_clicked" data-location="recommendations">{{ rec.source_label }}</a>
         </figcaption>
-        {% if rec.summary %}<p><em>Summary of the recommendation (paraphrased):</em> {{ rec.summary }}</p>{% endif %}
     </figure>
     {% endfor %}
 </section>

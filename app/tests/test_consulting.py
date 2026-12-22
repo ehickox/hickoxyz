@@ -318,7 +318,7 @@ def test_approved_recommendation_renders_as_one_attributed_quote(client, configu
     assert "extremely dependable, analytical engineer." in section
     assert "far ahead of our projected schedule line." in section
     assert "Former colleague" in section and "LinkedIn recommendation" in section
-    assert "(paraphrased)" in section
+    assert "paraphrased" not in section
     assert "client" not in section.lower()
     assert "<img" not in section
 
@@ -666,12 +666,10 @@ def test_zachary_collins_recommendation_wording_matches_source(client):
         'data-analytics="linkedin_reference_clicked" data-location="recommendations">'
         "LinkedIn recommendation</a>"
     )
-    assert (
-        "<p><em>Summary of the recommendation (paraphrased):</em> Describes "
-        "Eli&#39;s leadership of a complex room allocation system, integration of "
-        "ambiguous operational and technical requirements, cross-functional "
-        "collaboration, and successful project delivery ahead of schedule.</p>"
-    ) in section
+    assert "Summary of the recommendation" not in body
+    assert "paraphrased" not in body
+    assert "room allocation system" not in body
+    assert "summary" not in consulting_config.RECOMMENDATIONS[0]
     for invented in ("client", "endorse", "CEO", "<img", "★"):
         assert invented not in section
 
