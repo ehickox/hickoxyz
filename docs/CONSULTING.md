@@ -50,7 +50,7 @@ The preview page shows a box listing the owner actions still outstanding. It's c
 - **Booking links (two, from Cal.com):** `INTRO_CALL["booking_url"]` for the free call, and the advisory offering's `booking_url` for the paid session. Both are set to the owner's links (`https://cal.com/eli-hickox-qmczo0/30min` and `https://cal.com/eli-hickox-qmczo0/advisory-session`). They are hidden in preview and appear only under the gating above. The site does not check their Cal.com price, payment, availability or calendar settings; the preview owner actions keep a reminder to verify them.
 - **Recommendations:** `RECOMMENDATIONS`. A recommendation is published only with `publication_permission = "approved"` and `visible = True`.
   - Excerpts are verbatim parts of one recommendation and render as one attributed quote.
-  - `summary` is shown labelled as a paraphrase.
+  - No paraphrased summary is shown; only the verbatim excerpts and attribution.
   - Use `source_type = "client_testimonial"` only for people who bought consulting.
   - Never scrape LinkedIn text or photos.
 - **Featured items:** `FEATURED_WORK`, up to three. Give a `date` only when the source shows it. The section hides when the list is empty.

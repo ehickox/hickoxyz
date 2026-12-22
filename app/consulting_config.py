@@ -278,7 +278,7 @@ INTRO_CALL = {
 # publication_permission: "approved" publishes it; anything else keeps it off the
 # page in every mode. source_type "linkedin_recommendation" marks a professional
 # recommendation; use "client_testimonial" only for people who bought consulting.
-# excerpts are verbatim parts of ONE recommendation; summary is a paraphrase.
+# excerpts are verbatim parts of ONE recommendation.
 RECOMMENDATIONS = [
     {
         "id": "zachary-collins-linkedin",
@@ -289,12 +289,6 @@ RECOMMENDATIONS = [
             "Eli is an extremely dependable, analytical engineer.",
             "he did so brilliantly and far ahead of our projected schedule line.",
         ],
-        "summary": (
-            "Describes Eli's leadership of a complex room allocation system, "
-            "integration of ambiguous operational and technical requirements, "
-            "cross-functional collaboration, and successful project delivery ahead "
-            "of schedule."
-        ),
         "source_url": "https://www.linkedin.com/in/elihickox/",
         "source_type": "linkedin_recommendation",
         "source_label": "LinkedIn recommendation",
