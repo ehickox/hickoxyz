@@ -8,6 +8,7 @@ from app import consulting, consulting_config
 from app.tests.fixtures import client
 
 APPROVED = {
+    "public_listing_authorized": True,
     "commercial_review_confirmed": True,
     "inquiries_authorized": True,
     "payments_authorized": True,
@@ -55,26 +56,58 @@ def preview(monkeypatch):
     monkeypatch.setattr(consulting_config, "MODE", "preview")
 
 
+@pytest.fixture
+def listed(monkeypatch):
+    """The earlier release: public and indexed, nothing commercial."""
+    monkeypatch.setattr(consulting_config, "MODE", "listed")
+    monkeypatch.setattr(
+        consulting_config,
+        "OWNER_APPROVALS",
+        {
+            "public_listing_authorized": True,
+            "commercial_review_confirmed": False,
+            "inquiries_authorized": False,
+            "payments_authorized": False,
+        },
+    )
+    monkeypatch.setattr(consulting_config, "BOOKING_ENABLED", False)
+
+
 def page(client, path="/consulting"):
     response = client.get(path)
     return response, response.get_data(as_text=True)
 
 
-def test_default_config_is_listed_with_nothing_commercial():
+def test_default_config_opens_inquiries_and_free_intro_call_only():
     current = consulting.state()
 
-    assert consulting_config.MODE == "listed"
-    assert current.mode == "listed"
+    assert consulting_config.MODE == "inquiry"
+    assert current.mode == "inquiry"
     assert current.enabled and current.public
-    assert not current.inquiries and not current.booking
-    assert not current.intro_calls
+    assert current.inquiries and current.intro_calls
+    assert not current.booking
     assert consulting_config.OWNER_APPROVALS == {
         "public_listing_authorized": True,
         "commercial_review_confirmed": False,
-        "inquiries_authorized": False,
+        "inquiries_authorized": True,
         "payments_authorized": False,
     }
-    assert consulting_config.BOOKING_ENABLED is False
+    assert consulting_config.BOOKING_ENABLED is True
+    assert consulting_config.CONTACT_EMAIL == "eli@elihickox.com"
+
+
+def test_inquiries_do_not_need_commercial_review_but_paid_booking_does(configure):
+    no_review = {**APPROVED, "commercial_review_confirmed": False}
+    configure("active", no_review, booking=True, urls=True, terms=True)
+    current = consulting.state()
+    assert current.inquiries and current.intro_calls
+    assert not current.booking
+
+    configure("active", APPROVED, booking=True, urls=True, terms=True)
+    assert consulting.state().booking
+
+    configure("inquiry", {"inquiries_authorized": True}, booking=True, urls=True)
+    assert consulting.state().mode == "preview"
 
 
 def test_preview_page_renders_all_sections_in_order(client):
@@ -134,7 +167,8 @@ def test_preview_lists_owner_actions(client, preview):
     assert "Approve publication of the recommendation" not in body
     assert "Add the Cal.com booking link" not in body
     assert "Add the Cal.com link" not in body
-    assert "Verify the Cal.com event types" in body
+    assert "Verify the paid Cal.com event" in body
+    assert "review before paid booking." in body
     assert "Add the cancellation and rescheduling policy." not in body
     assert "Add consulting terms and privacy links before paid booking." in body
 
@@ -257,7 +291,7 @@ def test_prices_come_from_config(client, configure, monkeypatch):
     monkeypatch.setattr(consulting_config, "OFFERINGS", offerings)
     _, body = page(client)
 
-    assert "$425" in body and "$350" not in body
+    assert "$425" in body and "$500" not in body
     assert "From $5,000/month" in body
 
 
@@ -343,7 +377,7 @@ def test_seo_metadata_and_structured_data(client):
     )
     assert all(s["offers"]["@type"] == "Offer" for s in services)
     offers = {s["@id"].split("#")[1]: s["offers"] for s in services}
-    assert offers["advisory-session"]["priceSpecification"]["price"] == 350
+    assert offers["advisory-session"]["priceSpecification"]["price"] == 500
     fractional = offers["fractional-cto"]["priceSpecification"]
     assert fractional["minPrice"] == 5000
     assert "750" not in raw and "deep-dive" not in raw
@@ -385,8 +419,9 @@ def test_markdown_variant(client):
     assert "Technical Due Diligence" in body
     assert "Free introductory call (30 minutes)" in body
     assert "Deep Dive" not in body
-    assert "inquiries are not open yet" in body
-    assert "mailto:" not in body
+    assert "- Email: [eli@elihickox.com](mailto:eli@elihickox.com)" in body
+    assert "inquiries are not open yet" not in body
+    assert "cal.com" not in body
 
 
 def test_existing_navigation_unchanged_in_preview(client, preview):
@@ -445,7 +480,7 @@ def test_advisory_session_scope_is_conservative(client):
 
     session = body.split('id="advisory-session"', 1)[1].split("</article>", 1)[0]
     assert (
-        "<strong>$350</strong> · 60 minutes · Prepaid. No larger commitment" in session
+        "<strong>$500</strong> · 60 minutes · Prepaid. No larger commitment" in session
     )
     assert (
         "<p>The session includes review of a brief of up to one page, a 60-minute "
@@ -458,14 +493,27 @@ def test_advisory_session_scope_is_conservative(client):
 def test_proposal_offering_states_price_and_exclusions(client):
     _, body = page(client)
 
-    fractional = body.split('id="fractional-cto"', 1)[1].split(
-        "</article>", 1
-    )[0]
+    fractional = body.split('id="fractional-cto"', 1)[1].split("</article>", 1)[0]
     assert "From $5,000/month" in fractional
     # The approved engagement policy states scope, minimum and exclusions once.
     engagements = body.split('id="policy-engagements"', 1)[1].split("</div>", 1)[0]
     assert consulting_config.ENGAGEMENT_POLICY in engagements
     assert "excluded unless separately agreed" in engagements
+
+
+def test_free_intro_call_is_listed_before_paid_offerings(client):
+    _, body = page(client)
+    services = body.split('id="services"', 1)[1].split("</section>", 1)[0]
+    intro_at = services.index('id="intro-call"')
+    assert intro_at < services.index('id="advisory-session"')
+    assert intro_at < services.index('id="fractional-cto"')
+
+    markdown = client.get("/consulting", headers={"Accept": "text/markdown"}).get_data(
+        as_text=True
+    )
+    assert markdown.index("Free introductory call") < markdown.index(
+        "Technical Advisory Session"
+    )
 
 
 def test_intro_call_is_free_and_non_committal(client):
@@ -478,7 +526,8 @@ def test_intro_call_is_free_and_non_committal(client):
         "either party to an engagement. Substantive technical review and advice are "
         "part of paid work.</p>"
     ) in intro
-    assert 'aria-disabled="true">Introductory calls are not open yet' in intro
+    assert f'href="{REAL_INTRO_URL}"' in intro
+    assert ">Book a free introductory call</a>" in intro
 
 
 def test_intro_call_link_needs_inquiry_approval_and_booking_switch(client, configure):
@@ -527,7 +576,22 @@ def _no_real_links(text):
     return "cal.com" not in text and "data-booking-link" not in text
 
 
-def test_default_config_never_exposes_cal_com_links(client):
+def test_default_config_exposes_only_the_free_intro_cal_com_link(client):
+    response, body = page(client)
+    markdown = client.get("/consulting", headers={"Accept": "text/markdown"}).get_data(
+        as_text=True
+    )
+
+    assert consulting.state().mode == "inquiry"
+    assert REAL_ADVISORY_URL not in body
+    assert set(re.findall(r"https://cal\.com/[^\"'<\s]+", body)) == {REAL_INTRO_URL}
+    assert body.count("data-booking-link") == body.count(f'href="{REAL_INTRO_URL}"')
+    assert "cal.com" not in markdown
+    for path in ("/", "/about", "/sitemap.xml", "/api/agent-profile"):
+        assert "cal.com" not in client.get(path).get_data(as_text=True)
+
+
+def test_listed_release_never_exposes_cal_com_links(client, listed):
     response, body = page(client)
     markdown = client.get("/consulting", headers={"Accept": "text/markdown"}).get_data(
         as_text=True
@@ -535,8 +599,6 @@ def test_default_config_never_exposes_cal_com_links(client):
 
     assert consulting.state().mode == "listed"
     assert _no_real_links(body) and _no_real_links(markdown)
-    for path in ("/", "/about", "/sitemap.xml", "/api/agent-profile"):
-        assert "cal.com" not in client.get(path).get_data(as_text=True)
 
 
 def test_preview_hides_cal_com_links_even_with_every_switch_on(
@@ -561,13 +623,13 @@ def test_real_links_stay_hidden_until_owner_enables_them(monkeypatch, client):
         # Public mode without approvals behaves as preview.
         monkeypatch.setattr(consulting_config, "OWNER_APPROVALS", {})
         assert _no_real_links(page(client)[1])
-        # Approved inquiries, but the booking switch is still off by default.
+        # Approved inquiries, but the booking switch is off.
         monkeypatch.setattr(
             consulting_config,
             "OWNER_APPROVALS",
             {**APPROVED, "payments_authorized": False},
         )
-        assert consulting_config.BOOKING_ENABLED is False
+        monkeypatch.setattr(consulting_config, "BOOKING_ENABLED", False)
         assert _no_real_links(page(client)[1])
 
 
@@ -717,11 +779,11 @@ def test_policies_do_not_imply_published_terms_or_privacy_notice(client, configu
         assert not consulting.state().booking
 
 
-def test_policy_texts_keep_every_switch_off():
-    assert consulting_config.MODE == "listed"
+def test_paid_booking_switches_stay_off():
     approvals = consulting_config.OWNER_APPROVALS
-    assert not any(v for k, v in approvals.items() if k != "public_listing_authorized")
-    assert consulting_config.BOOKING_ENABLED is False
+    assert approvals["commercial_review_confirmed"] is False
+    assert approvals["payments_authorized"] is False
+    assert consulting_config.MODE != "active"
     assert consulting_config.TERMS_URL is None and consulting_config.PRIVACY_URL is None
 
 
@@ -740,14 +802,14 @@ def test_markdown_variant_includes_policies(client):
     assert APPROVED_POLICIES["nature"] in body
 
 
-def test_listed_release_is_indexed_and_linked(client):
+def test_release_is_indexed_and_linked(client):
     response, body = page(client)
 
     assert response.status_code == 200
     assert "X-Robots-Tag" not in response.headers
     assert '<meta name="robots" content="INDEX, FOLLOW">' in body
     assert '<link rel="canonical" href="https://elihickox.com/consulting">' in body
-    assert 'data-consulting-mode="listed"' in body
+    assert 'data-consulting-mode="inquiry"' in body
     assert "Preview." not in body and "Before launch:" not in body
     assert "<loc>https://elihickox.com/consulting</loc>" in client.get(
         "/sitemap.xml"
@@ -761,7 +823,35 @@ def test_listed_release_is_indexed_and_linked(client):
     assert "/consulting" in paths
 
 
-def test_listed_release_takes_no_bookings_inquiries_or_payments(client):
+def test_release_takes_email_inquiries_and_free_calls_but_no_payments(client):
+    _, body = page(client)
+    markdown = client.get("/consulting", headers={"Accept": "text/markdown"}).get_data(
+        as_text=True
+    )
+
+    form = body.split('id="inquiry-form"', 1)[1].split("</form>", 1)[0]
+    assert 'action="mailto:eli@elihickox.com"' in body
+    assert "Open email with this inquiry" in form
+    notice = body.split('id="inquiry"', 1)[1].split("<form", 1)[0]
+    assert "opens a draft email in your own email app" in notice
+    assert "Nothing is sent until you send that email yourself." in notice
+    assert "Eli uses the email address you send from to reply." in notice
+    assert "retain" not in notice.lower() and "access" not in notice.lower()
+    assert consulting_config.CONFIDENTIALITY_WARNING in body
+    session = body.split('id="advisory-session"', 1)[1].split("</article>", 1)[0]
+    assert 'href="#inquiry"' in session and "data-booking-link" not in session
+    assert ">Inquire about an advisory session</a>" in session
+    assert "Book an advisory session" not in body
+    fractional = body.split('id="fractional-cto"', 1)[1].split("</article>", 1)[0]
+    assert 'href="#inquiry"' in fractional
+    assert f'href="{REAL_INTRO_URL}"' in fractional
+    assert "Paid booking is not open yet. Use the inquiry form below" in body
+    assert "Consulting terms</a>" not in body and "Privacy</a>" not in body
+    assert "Card details" not in body and "card details" not in body
+    assert "mailto:eli@elihickox.com" in markdown
+
+
+def test_listed_release_takes_no_bookings_inquiries_or_payments(client, listed):
     _, body = page(client)
     markdown = client.get("/consulting", headers={"Accept": "text/markdown"}).get_data(
         as_text=True
@@ -789,6 +879,7 @@ def test_listed_release_carries_user_approved_content(client):
 def test_listed_mode_without_listing_approval_falls_back_to_preview(
     client, monkeypatch
 ):
+    monkeypatch.setattr(consulting_config, "MODE", "listed")
     monkeypatch.setattr(consulting_config, "OWNER_APPROVALS", {})
     response, body = page(client)
 
@@ -815,6 +906,14 @@ def test_listed_mode_ignores_booking_and_inquiry_switches(client, configure):
 
 
 def test_primary_cta_does_not_offer_booking_while_booking_is_off(client, configure):
+    hero = (
+        page(client)[1].split('id="consulting-title"', 1)[1].split("</section>", 1)[0]
+    )
+    assert ">View services and pricing</a>" in hero
+    assert "Book an advisory session" not in hero
+    assert f'href="{REAL_INTRO_URL}"' in hero
+
+    configure("listed", {"public_listing_authorized": True})
     _, body = page(client)
     hero = body.split('id="consulting-title"', 1)[1].split("</section>", 1)[0]
     assert '<a class="consulting__cta" href="#services"' in hero
@@ -879,7 +978,7 @@ def test_google_analytics_can_be_reenabled_from_config(client, monkeypatch):
     assert "googletagmanager.com/gtag/js?id=G-6PTXW2PLTM" in body
 
 
-def test_no_booking_language_while_booking_and_inquiries_are_off(client):
+def test_no_booking_language_while_booking_and_inquiries_are_off(client, listed):
     _, body = page(client)
     visible = re.sub(r"<script.*?</script>", "", body, flags=re.S)
 
