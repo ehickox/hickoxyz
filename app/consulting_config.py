@@ -219,6 +219,8 @@ OFFERINGS = [
             "agreement."
         ),
         "cta": "Book an advisory session",
+        # Used instead of cta while the button opens the inquiry form.
+        "inquiry_cta": "Inquire about an advisory session",
         "analytics_event": "consultation_cta_clicked",
         "engagement_type": "AI and infrastructure advisory",
         "booking_url": "https://cal.com/eli-hickox-qmczo0/advisory-session",

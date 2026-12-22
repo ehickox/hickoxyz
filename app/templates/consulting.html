@@ -182,7 +182,7 @@
 
     <h3 id="inquiry">Engagement inquiry</h3>
     {% if state.inquiries %}
-    <p>Sending opens your email app with the inquiry filled in, addressed to <a href="mailto:{{ cfg.CONTACT_EMAIL }}">{{ cfg.CONTACT_EMAIL }}</a>. Nothing is stored on this site.</p>
+    <p>This form opens a draft email in your own email app, addressed to <a href="mailto:{{ cfg.CONTACT_EMAIL }}">{{ cfg.CONTACT_EMAIL }}</a>. Nothing is sent until you send that email yourself. Eli uses the email address you send from to reply. This site does not store the form.</p>
     <p><strong>{{ cfg.CONFIDENTIALITY_WARNING }}</strong></p>
     <form class="consulting__form" id="inquiry-form" action="mailto:{{ cfg.CONTACT_EMAIL }}" method="post" enctype="text/plain" data-email="{{ cfg.CONTACT_EMAIL }}">
         <p><label for="inq-name">Name (required)</label><input id="inq-name" name="name" autocomplete="name" required maxlength="120"></p>

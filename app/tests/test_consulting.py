@@ -832,10 +832,16 @@ def test_release_takes_email_inquiries_and_free_calls_but_no_payments(client):
     form = body.split('id="inquiry-form"', 1)[1].split("</form>", 1)[0]
     assert 'action="mailto:eli@elihickox.com"' in body
     assert "Open email with this inquiry" in form
-    assert "Nothing is stored on this site." in body
+    notice = body.split('id="inquiry"', 1)[1].split("<form", 1)[0]
+    assert "opens a draft email in your own email app" in notice
+    assert "Nothing is sent until you send that email yourself." in notice
+    assert "Eli uses the email address you send from to reply." in notice
+    assert "retain" not in notice.lower() and "access" not in notice.lower()
     assert consulting_config.CONFIDENTIALITY_WARNING in body
     session = body.split('id="advisory-session"', 1)[1].split("</article>", 1)[0]
     assert 'href="#inquiry"' in session and "data-booking-link" not in session
+    assert ">Inquire about an advisory session</a>" in session
+    assert "Book an advisory session" not in body
     fractional = body.split('id="fractional-cto"', 1)[1].split("</article>", 1)[0]
     assert 'href="#inquiry"' in fractional
     assert f'href="{REAL_INTRO_URL}"' in fractional

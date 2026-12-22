@@ -85,6 +85,7 @@ def offerings(current: ConsultingState, config=default_config) -> list[dict]:
             item["action"], item["href"] = "book", offering["booking_url"]
         elif current.inquiries:
             item["action"], item["href"] = "inquire", "#inquiry"
+            item["cta"] = offering.get("inquiry_cta") or offering["cta"]
         else:
             item["action"], item["href"] = "none", None
             item["cta"] = (
