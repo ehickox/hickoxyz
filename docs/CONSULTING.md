@@ -17,24 +17,24 @@ the small page script is `app/static/js/consulting.js`. Tests are in
 |---|---|---|---|---|---|
 | `off` | no (404) | no | no | no | no |
 | `preview` | by URL | no (`noindex` meta + `X-Robots-Tag`) | no | no | no |
-| `listed` (current) | yes | yes | no | no | no |
-| `inquiry` | yes | yes | yes | yes, when the conditions below hold | no |
+| `listed` | yes | yes | no | no | no |
+| `inquiry` (current) | yes | yes | yes | yes, when the conditions below hold | no |
 | `active` | yes | yes | yes | yes, when the conditions below hold | yes, when the conditions below hold |
 
 Safety rules, enforced in `consulting.state()` and covered by tests:
 
 - **Listed mode:** `listed` needs `OWNER_APPROVALS["public_listing_authorized"]`; without it the page behaves as `preview`. It never shows the inquiry form or any booking link, whatever the other switches say. Buttons are inert text.
-- **Approvals for inquiry and active modes:** `inquiry` and `active` need `OWNER_APPROVALS["commercial_review_confirmed"]` and `["inquiries_authorized"]`. Without them the page behaves as `preview`.
+- **Approvals for inquiry and active modes:** `inquiry` and `active` need `OWNER_APPROVALS["public_listing_authorized"]` and `["inquiries_authorized"]`. Without them the page behaves as `preview`. Inquiries only open the visitor's own email app and the intro call is free, so neither waits for `commercial_review_confirmed`.
 - **Booking links:** these appear only when all of the following hold:
   - `MODE = "active"`;
   - `BOOKING_ENABLED = True`;
-  - `OWNER_APPROVALS["payments_authorized"]` is set;
+  - `OWNER_APPROVALS["commercial_review_confirmed"]` and `["payments_authorized"]` are set;
   - `TERMS_URL` and `PRIVACY_URL` are both `https://` links;
   - the offering's own `booking_url` is an `https://` link.
 
   Otherwise that offering's button points to the inquiry form (in public modes), or is inert text (in preview).
 - **Free intro call link:** this appears when the page is public with inquiries approved, `BOOKING_ENABLED = True`, and `INTRO_CALL["booking_url"]` is an `https://` link. It takes no payment, so it doesn't need `payments_authorized` or the terms links. Otherwise its buttons read "Request a free introductory call" and point to the inquiry form (in public modes), or are inert text (in preview).
-- **Suspending booking:** set `BOOKING_ENABLED = False`. This suspends both Cal.com links. The page stays up, and the buttons fall back to the inquiry form.
+- **Suspending booking:** set `BOOKING_ENABLED = False`. This suspends every Cal.com link on the page. The page stays up, and the buttons fall back to the inquiry form.
 - **Unknown modes:** any unknown `MODE` value is treated as `preview`.
 
 The preview page shows a box listing the owner actions still outstanding. It's computed from the config.
@@ -91,19 +91,16 @@ The site has no mail-sending infrastructure, and the owner chose no new environm
 
 ## Going live (owner actions, in order)
 
-1. **Listed release (prepared):** on 2026-12-21 the owner directed going live with booking disabled so search engines can index the page. `MODE = "listed"` and `public_listing_authorized = True`. All other approvals stay `False`, and `BOOKING_ENABLED = False`. Deploying puts the page in the navigation, sitemap and search indexes, with no inquiry form, booking or payment. To withdraw it, set `MODE = "preview"` (unindexed) or `"off"` (404) and deploy.
+1. **Listed release (live since PR #48):** on 2026-12-21 the owner directed going live with booking disabled so search engines can index the page (`MODE = "listed"`, `public_listing_authorized = True`). To withdraw the page, set `MODE = "preview"` (unindexed) or `"off"` (404) and deploy.
 2. **Wording (decided):** the AnySoft credential reads "Chief Architect and Founding Engineer at AnySoft". Elsewhere on the page (hero, SEO description, structured data) Eli is a Software Architect or Staff Engineer. The service name is "Fractional CTO" (owner direction on 2026-12-21; it replaced "Fractional Chief Architect", and the "Architecture Review & Technical Due Diligence" offering was removed).
 3. **Zachary Collins excerpts:** approved by the owner on 2026-12-21, so `publication_permission = "approved"`.
-4. Confirm the business, tax, contractual and benefits review (PRD section 19): `commercial_review_confirmed = True`.
-5. **Inquiries:** set `inquiries_authorized = True` and `MODE = "inquiry"`.
-6. **Free introductory call:**
-   - The free 30-minute Cal.com event type exists (`INTRO_CALL["booking_url"]`). Verify it is free and its availability is as intended; the page states none.
-   - Then set `BOOKING_ENABLED = True`.
-7. **Paid booking:**
-   - The paid Cal.com event type link is set. Verify it is 60 minutes, charges $500 through Stripe, and uses the intended calendar and video settings.
+4. **Inquiries and free introductory call (prepared):** on 2026-12-21 the owner asked to open inquiries to `eli@elihickox.com` and the free intro call. `MODE = "inquiry"`, `inquiries_authorized = True` and `BOOKING_ENABLED = True`. The Cal.com `/30min` event was checked read-only on 2026-12-21: 30 minutes, no payment, Google Meet, hosted by Eli, weekdays 9 a.m. to 5 p.m. Pacific, with conflict checking against his Google Calendar. The paid session stays an inquiry, and its Cal.com link is not shown.
+5. Confirm the business, tax, contractual and benefits review (PRD section 19): `commercial_review_confirmed = True`. Required before paid booking; not yet confirmed.
+6. **Paid booking:**
+   - The paid Cal.com event type link is set but not shown. Verify it is 60 minutes, charges $500 through Stripe, and uses the intended calendar and video settings. On 2026-12-21 its public page showed several durations and no price.
    - Draft and approve the complete consulting terms and privacy notice, then set `TERMS_URL` and `PRIVACY_URL`. The cancellation policy is already approved and set.
    - Then set `payments_authorized = True`, `BOOKING_ENABLED = True` and `MODE = "active"`.
-8. **Optional:** add a social sharing image (`og_image`). There is no suitable existing card, so none is set.
+7. **Optional:** add a social sharing image (`og_image`). There is no suitable existing card, so none is set.
 
 **Canonical URL:** `CANONICAL_URL` is `https://elihickox.com/consulting`, because `www.elihickox.com` permanently redirects to the apex host. It's used for the page's canonical link, `og:url`, sitemap entry, `/api/agent-profile` entry and structured data. The rest of the site still uses `SITE_URL` (default `https://www.elihickox.com`; `fly.toml` sets no override); that is unchanged here. Cloudflare performs the www-to-apex redirect, outside this repository. `robots.txt` points at `https://www.elihickox.com/sitemap.xml`, which redirects to the apex sitemap that lists this page's apex URL. Moving the whole site to the apex host (or dropping the redirect) is a separate decision. After deployment, check that `https://elihickox.com/consulting` returns 200 and isn't redirected.
 

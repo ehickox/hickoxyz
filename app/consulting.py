@@ -41,17 +41,17 @@ def state(config=default_config) -> ConsultingState:
         if _approved(config, "public_listing_authorized"):
             return ConsultingState("listed", True, True, False, False)
         return ConsultingState("preview", True, False, False, False)
-    # The free intro call takes no payment, so it needs the inquiry approvals and
-    # the booking switch, but not payment approval or terms links.
+    # Inquiries open the visitor's own email app and the free intro call takes no
+    # payment, so neither waits for the commercial review; paid booking does.
     inquiries = mode in ("inquiry", "active") and _approved(
-        config, "commercial_review_confirmed", "inquiries_authorized"
+        config, "public_listing_authorized", "inquiries_authorized"
     )
     if not inquiries:
         return ConsultingState("preview", True, False, False, False)
     booking = (
         mode == "active"
         and config.BOOKING_ENABLED is True
-        and _approved(config, "payments_authorized")
+        and _approved(config, "commercial_review_confirmed", "payments_authorized")
         and _https(config.TERMS_URL)
         and _https(config.PRIVACY_URL)
     )
@@ -167,8 +167,10 @@ def owner_actions(current: ConsultingState, config=default_config) -> list[str]:
     actions = []
     approvals = getattr(config, "OWNER_APPROVALS", {}) or {}
     labels = {
+        "public_listing_authorized": "Authorize the public listing.",
         "commercial_review_confirmed": (
-            "Confirm business, tax, contractual and benefits review."
+            "Confirm business, tax, contractual and benefits review before paid "
+            "booking."
         ),
         "inquiries_authorized": "Authorize public engagement inquiries.",
         "payments_authorized": "Authorize paid booking.",
@@ -190,8 +192,8 @@ def owner_actions(current: ConsultingState, config=default_config) -> list[str]:
         if offering["kind"] == "booking" and not _https(offering.get("booking_url")):
             actions.append(f"Add the Cal.com booking link for {offering['name']}.")
     actions.append(
-        "Verify the Cal.com event types (price, payment, availability, calendar and "
-        "video settings) before enabling booking."
+        "Verify the paid Cal.com event (price, payment, availability, calendar "
+        "and video settings) before enabling paid booking."
     )
     return actions
 

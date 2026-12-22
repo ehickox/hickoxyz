@@ -15,10 +15,11 @@ before inquiries or paid booking are switched on.
 #            navigation or sitemap, no booking links, no inquiry form.
 # "listed"   Public and indexed, in the navigation and sitemap, but no booking
 #            links and no inquiry form.
-# "inquiry"  Public, engagement inquiries on, paid booking off.
+# "inquiry"  Public, engagement inquiries and the free intro call link on, paid
+#            booking off.
 # "active"   Public, inquiries and paid booking on.
 # Unknown values are treated as "preview".
-MODE = "listed"
+MODE = "inquiry"
 
 # Public modes also need the matching approvals below; without them the page
 # stays in preview behaviour. Payment acceptance needs every one of them.
@@ -27,16 +28,19 @@ OWNER_APPROVALS = {
     # Owner direction on 2026-12-21: go live with booking disabled for indexing.
     "public_listing_authorized": True,
     # Business, tax, contractual and benefits-related requirements reviewed (PRD 19).
+    # Required for paid booking only. Not yet confirmed by the owner.
     "commercial_review_confirmed": False,
-    # Public engagement inquiries may be accepted.
-    "inquiries_authorized": False,
+    # Public engagement inquiries may be accepted (email to CONTACT_EMAIL).
+    # Owner direction on 2026-12-21: open inquiries and the free intro call.
+    "inquiries_authorized": True,
     # Paid booking may be offered (Cal.com with Stripe).
     "payments_authorized": False,
 }
 
-# Master switch for both Cal.com links (free intro call and paid session). Set to
-# False to suspend booking without hiding the page.
-BOOKING_ENABLED = False
+# Master switch for the Cal.com links. Set to False to suspend booking without
+# hiding the page. In "inquiry" mode only the free intro call link is shown; the
+# paid session link needs "active" mode and every approval above.
+BOOKING_ENABLED = True
 
 # Final public URL of the page, used for its canonical link, sitemap entry and
 # structured data. www.elihickox.com permanently redirects to this apex host.
